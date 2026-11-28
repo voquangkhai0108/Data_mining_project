@@ -1,0 +1,126 @@
+import weka.core.Instances;
+import weka.core.converters.ConverterUtils.DataSource;
+import weka.classifiers.trees.J48;
+import weka.core.SerializationHelper;
+import java.io.File;
+import weka.classifiers.Evaluation;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+
+
+public class DecisionTreeJ48 {
+    public static void main(String[] args) {
+        try {
+            // ---TRAINING---
+            // Load training dataset
+            Instances trainData = DataSource.read("dataset/train.arff");
+
+            // Set target attribute
+            trainData.setClassIndex(
+                    trainData.numAttributes() - 1
+            );
+
+            // Create J48 model
+            J48 model = new J48();
+
+            // Train model
+            System.out.println("Training J48...");
+
+            long start = System.nanoTime();
+            model.buildClassifier(trainData);
+            long end = System.nanoTime();
+            double trainingTime = (end - start) / 1_000_000.0;
+
+            // Display result
+            System.out.println("Training completed!");
+            System.out.printf(
+                    "Training time: %.3f ms%n",
+                    trainingTime
+            );
+
+            // Display tree
+            System.out.println("\nDecision Tree:");
+            System.out.println(model.toString());
+
+            // Save model
+            File modelDir = new File("models");
+            modelDir.mkdirs();
+            SerializationHelper.write("models/j48.model", model);
+
+            // ---PREDICTION---
+            // Load test dataset
+            Instances testData = DataSource.read("dataset/test.arff");
+
+            testData.setClassIndex(
+                testData.numAttributes() - 1
+            );
+
+            if (!trainData.equalHeaders(testData)) {
+                throw new Exception(
+                    "Training and testing headers do not match!"
+                );
+            }
+
+            // Create results directory
+            File resultsDir = new File("results");
+            resultsDir.mkdirs();
+
+            // Make predictions and save to CSV
+            long predictStart = System.nanoTime();
+
+            try (BufferedWriter writer = new BufferedWriter(
+                    new FileWriter("results/J48_predictions.csv"))) {
+                        
+                writer.write("Actual, Predicted, Correct\n");
+
+                for (int i = 0; i < testData.numInstances(); i++) {
+                    double prediction =
+                        model.classifyInstance(testData.instance(i));
+
+                    String predictedLabel =
+                        testData.classAttribute().value(
+                            (int) prediction
+                        );
+
+                    String actualLabel =
+                        testData.classAttribute().value(
+                            (int) testData.instance(i).classValue()
+                        );
+
+                    boolean correct = predictedLabel.equals(actualLabel);
+
+                    System.out.println(
+                        "Instance " + (i + 1) + 
+                        ", Predicted = " + predictedLabel
+                    );
+
+                    writer.write(
+                        actualLabel + ", " +
+                        predictedLabel + ", " +
+                        correct + "\n"
+                    );
+                }
+            }
+
+            long predictEnd = System.nanoTime();
+            double predictionTime = (predictEnd - predictStart) / 1_000_000.0;
+
+            System.out.printf(
+                "Prediction time: %.3f ms%n",
+                predictionTime
+            );
+
+            // ---EVALUATION---
+            Evaluation evaluation = new Evaluation(trainData);
+            evaluation.evaluateModel(model, testData);
+
+            System.out.println("\nEvaluation Results:");
+            System.out.println(evaluation.toSummaryString());
+            System.out.println(evaluation.toClassDetailsString());
+            System.out.println(evaluation.toMatrixString());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
