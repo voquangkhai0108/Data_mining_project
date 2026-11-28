@@ -1,0 +1,142 @@
+import weka.core.Instances;
+import weka.core.converters.ConverterUtils.DataSource;
+import weka.classifiers.trees.RandomForest;
+import weka.core.SerializationHelper;
+import weka.classifiers.Evaluation;
+
+import java.io.File;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+
+
+public class RandomForestModel {
+    public static void main(String[] args) {
+        try {
+            // ---TRAINING---
+            // Load training dataset
+            Instances trainData = DataSource.read("dataset/train.arff");
+
+            // Set target attribute
+            trainData.setClassIndex(
+                    trainData.numAttributes() - 1
+            );
+
+            if (!trainData.classAttribute().isNominal()) {
+                throw new Exception("Target attribute must be nominal.");
+            }
+
+            // Create RandomForest model
+            RandomForest model = new RandomForest();
+
+            // Train model
+            System.out.println("Training RandomForest...");
+
+            long start = System.nanoTime();
+            model.buildClassifier(trainData);
+            long end = System.nanoTime();
+            double trainingTime = (end - start) / 1_000_000.0;
+
+            // Display result
+            System.out.println("Training completed!");
+            System.out.printf(
+                    "Training time: %.3f ms%n",
+                    trainingTime
+            );
+
+            // Display model
+            System.out.println("\nRandom Forest:");
+            System.out.println(model.toString());
+
+            // Save model
+            File modelDir = new File("models");
+            modelDir.mkdirs();
+            SerializationHelper.write("models/random_forest.model", model);
+
+            // ---PREDICTION---
+            // Load test dataset
+            Instances testData = DataSource.read("dataset/test.arff");
+
+            testData.setClassIndex(
+                testData.numAttributes() - 1
+            );
+
+            if (!trainData.equalHeaders(testData)) {
+                throw new Exception(
+                    "Training and testing headers do not match!"
+                );
+            }
+
+            if (testData.numInstances() == 0) {
+                throw new Exception("Testing dataset is empty.");
+            }
+
+            // Create results directory
+            File resultsDir = new File("results");
+            resultsDir.mkdirs();
+
+            // Make predictions
+            double[] predictions = new double[testData.numInstances()];
+
+            long predictStart = System.nanoTime();
+
+            for (int i = 0; i < testData.numInstances(); i++) {
+                predictions[i] = model.classifyInstance(testData.instance(i));
+            }
+
+            long predictEnd = System.nanoTime();
+
+            double predictionTime = (predictEnd - predictStart) / 1_000_000.0;
+
+            System.out.printf(
+                "Prediction time: %.3f ms%n",
+                predictionTime
+            );
+
+            // Export predictions to CSV
+            try (BufferedWriter writer = new BufferedWriter(
+                    new FileWriter("results/RandomForest_predictions.csv"))) {
+
+                writer.write("Actual,Predicted,Correct\n");
+
+                for (int i = 0; i < testData.numInstances(); i++) {
+
+                    String predictedLabel =
+                        testData.classAttribute().value((int) predictions[i]);
+
+                    String actualLabel =
+                        testData.classAttribute().value(
+                            (int) testData.instance(i).classValue()
+                        );
+
+                    boolean correct = predictedLabel.equals(actualLabel);
+
+                    System.out.println(
+                        "Instance " + (i + 1) +
+                        ", Predicted = " + predictedLabel
+                    );
+
+                    writer.write(
+                        actualLabel + "," +
+                        predictedLabel + "," +
+                        correct + "\n"
+                    );
+                }
+            }
+
+            System.out.println("Predictions exported successfully.");
+
+
+            // ---EVALUATION---
+            Evaluation evaluation = new Evaluation(trainData);
+            evaluation.evaluateModel(model, testData);
+
+            System.out.println("\nEvaluation Results:");
+            System.out.println(evaluation.toSummaryString());
+            System.out.println(evaluation.toClassDetailsString());
+            System.out.println(evaluation.toMatrixString());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

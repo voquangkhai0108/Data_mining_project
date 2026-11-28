@@ -2,8 +2,9 @@ import weka.core.Instances;
 import weka.core.converters.ConverterUtils.DataSource;
 import weka.classifiers.trees.J48;
 import weka.core.SerializationHelper;
-import java.io.File;
 import weka.classifiers.Evaluation;
+
+import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 
@@ -19,6 +20,10 @@ public class DecisionTreeJ48 {
             trainData.setClassIndex(
                     trainData.numAttributes() - 1
             );
+
+            if (!trainData.classAttribute().isNominal()) {
+                throw new Exception("Target attribute must be nominal.");
+            }
 
             // Create J48 model
             J48 model = new J48();
@@ -61,26 +66,42 @@ public class DecisionTreeJ48 {
                 );
             }
 
+            if (testData.numInstances() == 0) {
+                throw new Exception("Testing dataset is empty.");
+            }
+
             // Create results directory
             File resultsDir = new File("results");
             resultsDir.mkdirs();
 
-            // Make predictions and save to CSV
+            // Make predictions
+            double[] predictions = new double[testData.numInstances()];
+
             long predictStart = System.nanoTime();
 
+            for (int i = 0; i < testData.numInstances(); i++) {
+                predictions[i] = model.classifyInstance(testData.instance(i));
+            }
+
+            long predictEnd = System.nanoTime();
+
+            double predictionTime = (predictEnd - predictStart) / 1_000_000.0;
+
+            System.out.printf(
+                "Prediction time: %.3f ms%n",
+                predictionTime
+            );
+
+            // Export predictions to CSV
             try (BufferedWriter writer = new BufferedWriter(
                     new FileWriter("results/J48_predictions.csv"))) {
-                        
-                writer.write("Actual, Predicted, Correct\n");
+
+                writer.write("Actual,Predicted,Correct\n");
 
                 for (int i = 0; i < testData.numInstances(); i++) {
-                    double prediction =
-                        model.classifyInstance(testData.instance(i));
 
                     String predictedLabel =
-                        testData.classAttribute().value(
-                            (int) prediction
-                        );
+                        testData.classAttribute().value((int) predictions[i]);
 
                     String actualLabel =
                         testData.classAttribute().value(
@@ -90,25 +111,20 @@ public class DecisionTreeJ48 {
                     boolean correct = predictedLabel.equals(actualLabel);
 
                     System.out.println(
-                        "Instance " + (i + 1) + 
+                        "Instance " + (i + 1) +
                         ", Predicted = " + predictedLabel
                     );
 
                     writer.write(
-                        actualLabel + ", " +
-                        predictedLabel + ", " +
+                        actualLabel + "," +
+                        predictedLabel + "," +
                         correct + "\n"
                     );
                 }
             }
 
-            long predictEnd = System.nanoTime();
-            double predictionTime = (predictEnd - predictStart) / 1_000_000.0;
+            System.out.println("Predictions exported successfully.");
 
-            System.out.printf(
-                "Prediction time: %.3f ms%n",
-                predictionTime
-            );
 
             // ---EVALUATION---
             Evaluation evaluation = new Evaluation(trainData);
