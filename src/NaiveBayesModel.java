@@ -88,11 +88,6 @@ public class NaiveBayesModel {
 
             double predictionTime = (predictEnd - predictStart) / 1_000_000.0;
 
-            System.out.printf(
-                "Prediction time: %.3f ms%n",
-                predictionTime
-            );
-
             // Export predictions to CSV
             try (BufferedWriter writer = new BufferedWriter(
                     new FileWriter("results/NaiveBayes_predictions.csv"))) {
@@ -120,6 +115,11 @@ public class NaiveBayesModel {
             }
 
             System.out.println("Predictions exported successfully.");
+
+            System.out.printf(
+                "Prediction time: %.3f ms%n",
+                predictionTime
+            );
 
             // ---EVALUATION---
             Evaluation evaluation = new Evaluation(trainData);

@@ -87,11 +87,6 @@ public class RandomForestModel {
 
             double predictionTime = (predictEnd - predictStart) / 1_000_000.0;
 
-            System.out.printf(
-                "Prediction time: %.3f ms%n",
-                predictionTime
-            );
-
             // Export predictions to CSV
             try (BufferedWriter writer = new BufferedWriter(
                     new FileWriter("results/RandomForest_predictions.csv"))) {
@@ -124,6 +119,11 @@ public class RandomForestModel {
             }
 
             System.out.println("Predictions exported successfully.");
+
+            System.out.printf(
+                "Prediction time: %.3f ms%n",
+                predictionTime
+            );
 
 
             // ---EVALUATION---
