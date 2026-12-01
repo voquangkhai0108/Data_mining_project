@@ -62,8 +62,8 @@ public class DataAnalysis {
     static final String TARGET_COL = "Heart Disease Status";
 
     public static void main(String[] args) throws Exception {
-        String csvPath = args.length > 0 ? args[0] : "../dataset/cleaned_heart_disease.csv";
-        String outDir  = args.length > 1 ? args[1] : "../dataset";
+        String csvPath = args.length > 0 ? args[0] : "dataset/cleaned_heart_disease.csv";
+        String outDir  = args.length > 1 ? args[1] : "dataset";
 
         System.out.println("=====================================================");
         System.out.println(" IT160IU - Step 1 (Java): Data Analysis + ARFF Export");
