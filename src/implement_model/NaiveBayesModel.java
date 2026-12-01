@@ -14,10 +14,9 @@ import java.io.FileWriter;
 public class NaiveBayesModel {
     public static void main(String[] args) {
         try {
-            // ---TRAINING---
             // Load training dataset
             Instances trainData = DataSource.read("dataset/train.arff");
-            // ---PREDICTION---
+
             // Load test dataset
             Instances testData = DataSource.read("dataset/test.arff");
 

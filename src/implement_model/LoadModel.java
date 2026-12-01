@@ -38,5 +38,56 @@ public class LoadModel {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        // Load and display the Random Forest model
+        try {
+            weka.classifiers.trees.RandomForest model = (weka.classifiers.trees.RandomForest)
+                SerializationHelper.read(
+                    "models/random_forest.model"
+                );
+
+            System.out.println(
+                "Random Forest Model loaded successfully!"
+            );
+
+            System.out.println(model);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // Load and display the Logistic Regression model
+        try {
+            weka.classifiers.functions.Logistic model = (weka.classifiers.functions.Logistic)
+                SerializationHelper.read(
+                    "models/logistic.model"
+                );
+
+            System.out.println(
+                "Logistic Regression Model loaded successfully!"
+            );
+
+            System.out.println(model);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // Load and display the ZeroR model
+        try {
+            weka.classifiers.rules.ZeroR model = (weka.classifiers.rules.ZeroR)
+                SerializationHelper.read(
+                    "models/zeror.model"
+                );
+
+            System.out.println(
+                "ZeroR Model loaded successfully!"
+            );
+
+            System.out.println(model);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
