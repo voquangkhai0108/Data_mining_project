@@ -12,6 +12,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -158,7 +159,92 @@ public class DataAnalysis {
             numericValues.put(col, values);
         }
 
-        System.out.println("---- 2. Outlier Detection (IQR rule) on Numeric Attributes ----");
+        System.out.println("---- 2. Descriptive Statistics - Numeric Attributes (overall) ----");
+        System.out.printf(Locale.US, "%-22s %6s %10s %10s %10s %10s %10s %10s %10s%n",
+                "Attribute", "n", "Mean", "Std", "Min", "Q1", "Median", "Q3", "Max");
+        for (String col : NUMERIC_COLS) {
+            double[] stats = descriptiveStats(numericValues.get(col));
+            System.out.printf(Locale.US, "%-22s %6.0f %10.3f %10.3f %10.3f %10.3f %10.3f %10.3f %10.3f%n",
+                    col, stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], stats[6], stats[7]);
+        }
+        System.out.println();
+
+        System.out.println("---- 3. Descriptive Statistics - Numeric Attributes by Target Class ----");
+        System.out.printf(Locale.US, "%-22s %12s %12s %12s %12s %14s%n",
+                "Attribute", "Mean(No)", "Std(No)", "Mean(Yes)", "Std(Yes)", "Diff(Yes-No)");
+        for (String col : NUMERIC_COLS) {
+            double[] values = numericValues.get(col);
+            double[] noValues = new double[n - yesCount];
+            double[] yesValues = new double[yesCount];
+            int ni = 0, yi = 0;
+            for (int i = 0; i < n; i++) {
+                if (targetBin[i] == 1.0) {
+                    yesValues[yi++] = values[i];
+                } else {
+                    noValues[ni++] = values[i];
+                }
+            }
+            double meanNo = Utils.mean(noValues);
+            double stdNo = Math.sqrt(Utils.variance(noValues));
+            double meanYes = Utils.mean(yesValues);
+            double stdYes = Math.sqrt(Utils.variance(yesValues));
+            System.out.printf(Locale.US, "%-22s %12.3f %12.3f %12.3f %12.3f %+14.3f%n",
+                    col, meanNo, stdNo, meanYes, stdYes, meanYes - meanNo);
+        }
+        System.out.println();
+
+        System.out.println("---- 4. Frequency Table - Categorical Attributes ----");
+        System.out.println("(Count and % of total n, plus % Yes within each category)");
+        for (String col : CATEGORICAL_COLS) {
+            int idx = colIndex.get(col);
+            LinkedHashMap<String, int[]> freqTable = new LinkedHashMap<>(); // category -> [noCount, yesCount]
+            for (int i = 0; i < n; i++) {
+                String category = rows.get(i)[idx];
+                int[] counts = freqTable.computeIfAbsent(category, k -> new int[2]);
+                if (targetBin[i] == 1.0) {
+                    counts[1]++;
+                } else {
+                    counts[0]++;
+                }
+            }
+            System.out.println(col + ":");
+            System.out.printf(Locale.US, "  %-15s %8s %10s %10s%n", "Category", "Count", "% of n", "% Yes");
+            List<String> cats = new ArrayList<>(freqTable.keySet());
+            Collections.sort(cats);
+            for (String cat : cats) {
+                int[] counts = freqTable.get(cat);
+                int total = counts[0] + counts[1];
+                double pctOfN = 100.0 * total / n;
+                double pctYes = 100.0 * counts[1] / total;
+                System.out.printf(Locale.US, "  %-15s %8d %9.2f%% %9.2f%%%n", cat, total, pctOfN, pctYes);
+            }
+        }
+        System.out.println();
+
+        System.out.println("---- 5. Near-Constant / Highly Imbalanced Categorical Attributes ----");
+        System.out.println("(An attribute dominated by a single value carries little information for a classifier)");
+        for (String col : CATEGORICAL_COLS) {
+            int idx = colIndex.get(col);
+            Map<String, Integer> counts = new LinkedHashMap<>();
+            for (String[] row : rows) {
+                counts.merge(row[idx], 1, Integer::sum);
+            }
+            String topCategory = null;
+            int topCount = 0;
+            for (Map.Entry<String, Integer> e : counts.entrySet()) {
+                if (e.getValue() > topCount) {
+                    topCount = e.getValue();
+                    topCategory = e.getKey();
+                }
+            }
+            double topShare = 100.0 * topCount / n;
+            String flag = topShare > 95.0 ? "  <-- near-constant, consider dropping" : "";
+            System.out.printf(Locale.US, "%-22s top category = %-10s (%.2f%% of data)%s%n",
+                    col, topCategory, topShare, flag);
+        }
+        System.out.println();
+
+        System.out.println("---- 6. Outlier Detection (IQR rule) on Numeric Attributes ----");
         for (String col : NUMERIC_COLS) {
             int nOutliers = countOutliersIQR(numericValues.get(col));
             System.out.printf(Locale.US, "%-22s outliers = %d (%.2f%%)%n",
@@ -166,15 +252,37 @@ public class DataAnalysis {
         }
         System.out.println();
 
-        System.out.println("---- 3. Multicollinearity Check (numeric-numeric correlation) ----");
+        System.out.println("---- 7. Multicollinearity Check - Full Correlation Matrix (numeric attributes) ----");
+        String[] numCols = NUMERIC_COLS;
+        int m = numCols.length;
+        double[][] corrMatrix = new double[m][m];
+        for (int a = 0; a < m; a++) {
+            for (int b = 0; b < m; b++) {
+                corrMatrix[a][b] = (a == b) ? 1.0
+                        : Utils.correlation(numericValues.get(numCols[a]), numericValues.get(numCols[b]), n);
+            }
+        }
+        StringBuilder header = new StringBuilder(String.format(Locale.US, "%-22s", ""));
+        for (String col : numCols) {
+            String shortName = col.length() > 8 ? col.substring(0, 8) : col;
+            header.append(String.format(Locale.US, "%9s", shortName));
+        }
+        System.out.println(header);
+        for (int a = 0; a < m; a++) {
+            StringBuilder rowLine = new StringBuilder(String.format(Locale.US, "%-22s", numCols[a]));
+            for (int b = 0; b < m; b++) {
+                rowLine.append(String.format(Locale.US, "%9.3f", corrMatrix[a][b]));
+            }
+            System.out.println(rowLine);
+        }
+        System.out.println();
+
         double maxAbsCorr = 0.0;
         String maxPair = "";
-        String[] numCols = NUMERIC_COLS;
-        for (int a = 0; a < numCols.length; a++) {
-            for (int b = a + 1; b < numCols.length; b++) {
-                double r = Utils.correlation(numericValues.get(numCols[a]), numericValues.get(numCols[b]), n);
-                if (Math.abs(r) > maxAbsCorr) {
-                    maxAbsCorr = Math.abs(r);
+        for (int a = 0; a < m; a++) {
+            for (int b = a + 1; b < m; b++) {
+                if (Math.abs(corrMatrix[a][b]) > maxAbsCorr) {
+                    maxAbsCorr = Math.abs(corrMatrix[a][b]);
                     maxPair = numCols[a] + " vs " + numCols[b];
                 }
             }
@@ -183,7 +291,7 @@ public class DataAnalysis {
                 maxAbsCorr, maxPair);
         System.out.println();
 
-        System.out.println("---- 4. Numeric Attributes vs. Target (correlation + t-test) ----");
+        System.out.println("---- 8. Numeric Attributes vs. Target (correlation + t-test) ----");
         System.out.printf(Locale.US, "%-22s %10s %10s %10s%n", "Attribute", "r", "t", "p-value");
         for (String col : NUMERIC_COLS) {
             double[] values = numericValues.get(col);
@@ -200,7 +308,7 @@ public class DataAnalysis {
         System.out.println("(* p < 0.05)");
         System.out.println();
 
-        System.out.println("---- 5. Categorical Attributes vs. Target (Chi-square test) ----");
+        System.out.println("---- 9. Categorical Attributes vs. Target (Chi-square test) ----");
         System.out.printf(Locale.US, "%-22s %10s %6s %10s%n", "Attribute", "chi2", "df", "p-value");
         for (String col : CATEGORICAL_COLS) {
             int idx = colIndex.get(col);
@@ -229,6 +337,20 @@ public class DataAnalysis {
         }
         System.out.println("(* p < 0.05)");
         System.out.println();
+    }
+
+    /** Returns [count, mean, std, min, q1, median, q3, max] for a numeric column. */
+    static double[] descriptiveStats(double[] values) {
+        double[] sorted = values.clone();
+        Arrays.sort(sorted);
+        double mean = Utils.mean(values);
+        double std = values.length > 1 ? Math.sqrt(Utils.variance(values)) : 0.0;
+        double min = sorted[0];
+        double max = sorted[sorted.length - 1];
+        double q1 = percentile(sorted, 0.25);
+        double median = percentile(sorted, 0.50);
+        double q3 = percentile(sorted, 0.75);
+        return new double[]{values.length, mean, std, min, q1, median, q3, max};
     }
 
     static int countOutliersIQR(double[] values) {
