@@ -38,7 +38,9 @@ import java.util.TreeSet;
  *        - numeric attributes vs. target (Pearson/point-biserial correlation + t-test)
  *        - categorical attributes vs. target (chi-square test of independence)
  *   2. A stratified 80/20 train/test split (Weka's own stratify/trainCV/testCV).
- *   3. ARFF export (train.arff, test.arff) for Person 2 (J48) and Person 3 (Random Forest).
+ *   3. ARFF export: cleaned_heart_disease.arff (the full cleaned dataset, all instances,
+ *      for 10-fold cross-validation), plus train.arff / test.arff (for Person 2's J48
+ *      and Person 3's Random Forest).
  *
  * Usage:
  *   java -cp "../lib/weka.jar:." DataAnalysis [cleanedCsvPath] [outDir]
@@ -104,6 +106,8 @@ public class DataAnalysis {
 
         // ---- 5. Export ARFF ----
         new File(outDir).mkdirs();
+        // Full cleaned dataset (all instances, not split) as ARFF, for 10-fold cross-validation evaluation.
+        saveArff(data, "heart_disease_full", outDir + File.separator + "cleaned_heart_disease.arff");
         saveArff(trainData, "heart_disease_train", outDir + File.separator + "train.arff");
         saveArff(testData, "heart_disease_test", outDir + File.separator + "test.arff");
     }
