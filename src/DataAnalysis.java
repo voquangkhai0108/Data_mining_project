@@ -21,34 +21,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.TreeSet;
 
-/**
- * IT160IU Data Mining - Fall 2026
- * Step 1 (Java part): Data Analysis + ARFF export
- * Person 1
- *
- * Per the instructor's guidance: Python/pandas is used only for the data
- * CLEANING step and to export a clean CSV (see Preprocessing.ipynb, which
- * writes code/dataset/cleaned_heart_disease.csv). This Java program picks
- * up from that clean CSV and performs, entirely in Java/Weka:
- *
- *   1. Data Analysis:
- *        - target distribution
- *        - outlier count per numeric attribute (IQR rule)
- *        - multicollinearity check among numeric attributes (correlation)
- *        - numeric attributes vs. target (Pearson/point-biserial correlation + t-test)
- *        - categorical attributes vs. target (chi-square test of independence)
- *   2. A stratified 80/20 train/test split (Weka's own stratify/trainCV/testCV).
- *   3. ARFF export: cleaned_heart_disease.arff (the full cleaned dataset, all instances,
- *      for 10-fold cross-validation), plus train.arff / test.arff (for Person 2's J48
- *      and Person 3's Random Forest).
- *
- * Usage:
- *   java -cp "../lib/weka.jar:." DataAnalysis [cleanedCsvPath] [outDir]
- *
- * Both arguments are OPTIONAL and accept relative or absolute paths. Defaults
- * assume this program is run from code/src/, reading code/dataset/cleaned_heart_disease.csv
- * and writing train.arff / test.arff into code/dataset/.
- */
+
 public class DataAnalysis {
 
     static final String[] NUMERIC_COLS = {
@@ -91,7 +64,7 @@ public class DataAnalysis {
         // ---- 3. Build a Weka Instances object from the raw rows ----
         Instances data = buildInstances(rows, colIndex);
 
-        // ---- 4. Stratified 80/20 train/test split (seed fixed for reproducibility) ----
+        // ---- 4. Stratified 80/20 train/test split  ----
         Instances[] split = stratifiedSplit80_20(data, 42);
         Instances trainData = split[0];
         Instances testData = split[1];
@@ -343,7 +316,7 @@ public class DataAnalysis {
         System.out.println();
     }
 
-    /** Returns [count, mean, std, min, q1, median, q3, max] for a numeric column. */
+    
     static double[] descriptiveStats(double[] values) {
         double[] sorted = values.clone();
         Arrays.sort(sorted);
@@ -382,10 +355,7 @@ public class DataAnalysis {
         return sortedValues[lo] + frac * (sortedValues[hi] - sortedValues[lo]);
     }
 
-    // =================================================================
-    // Build a Weka Instances object (attribute names: spaces -> underscores,
-    // so Person 2 / Person 3's Java code never needs to quote attribute names)
-    // =================================================================
+    
     static Instances buildInstances(List<String[]> rows, Map<String, Integer> colIndex) {
         Map<String, List<String>> nominalDomains = new LinkedHashMap<>();
         for (String col : CATEGORICAL_COLS) {
@@ -437,7 +407,7 @@ public class DataAnalysis {
     // =================================================================
     // Stratified 80/20 split using Weka's own stratify/trainCV/testCV
     // (5 folds, stratified -> fold 0 as test = exactly 20%, folds 1-4 as train = 80%)
-    // =================================================================
+    
     static Instances[] stratifiedSplit80_20(Instances data, int seed) {
         Instances shuffled = new Instances(data);
         shuffled.randomize(new Random(seed));
