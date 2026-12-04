@@ -1,0 +1,19 @@
+Final Independent Test Evaluation
+Model: SMOTE + J48
+Training instances: 7625
+Test instances: 1907
+Accuracy: 62.3492%
+Precision (Yes): 0.2107
+Recall (Yes): 0.3185
+F1-score (Yes): 0.2536
+AUC (Yes): 0.5057
+Kappa: 0.0157
+Training time: 577.680 ms
+Prediction time: 76.320 ms
+
+Confusion Matrix:
+=== Confusion Matrix ===
+
+    a    b   <-- classified as
+ 1067  457 |    a = No
+  261  122 |    b = Yes

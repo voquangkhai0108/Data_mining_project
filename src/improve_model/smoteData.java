@@ -4,7 +4,6 @@ import weka.core.Instances;
 import weka.core.converters.ConverterUtils.DataSource;
 import weka.filters.Filter;
 import weka.filters.supervised.instance.SMOTE;
-import weka.core.converters.ConverterUtils.DataSink;
 
 public class smoteData {
     public static void main(String[] args) throws Exception {
