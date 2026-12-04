@@ -20,7 +20,7 @@ public class LogisticRegressionModel {
             // Load test dataset
             Instances testData = DataSource.read("dataset/test.arff");
 
-            runModel(trainData, testData, "models/logistic.model", "results/original_model/LogisticRegression_predictions.csv");
+            runModel(trainData, testData, "models/original_model/logistic.model", "results/original_model/LogisticRegression_predictions.csv");
 
         } catch (Exception e) {
             e.printStackTrace();

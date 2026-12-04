@@ -20,7 +20,7 @@ public class RandomForestModel {
             // Load test dataset
             Instances testData = DataSource.read("dataset/test.arff");
 
-            runModel(trainData, testData, "models/random_forest.model", "results/original_model/RandomForest_predictions.csv");
+            runModel(trainData, testData, "models/original_model/random_forest.model", "results/original_model/RandomForest_predictions.csv");
 
         } catch (Exception e) {
             e.printStackTrace();

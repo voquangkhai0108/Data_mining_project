@@ -22,22 +22,22 @@ public class DiscretizedExperiment {
 
                 Evaluation nb = NaiveBayesModel.runModel(
                         trainDisc, testDisc,
-                        "models/naive_bayes_discretized.model",
+                        "models/experiments/naive_bayes_discretized.model",
                         "results/experiments/NaiveBayes_discretized.csv");
 
                 Evaluation j48 = DecisionTreeJ48.runModel(
                         trainDisc, testDisc,
-                        "models/j48_discretized.model",
+                        "models/experiments/j48_discretized.model",
                         "results/experiments/J48_discretized.csv");
 
                 Evaluation lr = LogisticRegressionModel.runModel(
                         trainDisc, testDisc,
-                        "models/logistic_discretized.model",
+                        "models/experiments/logistic_discretized.model",
                         "results/experiments/Logistic_discretized.csv");
 
                 Evaluation rf = RandomForestModel.runModel(
                         trainDisc, testDisc,
-                        "models/random_forest_discretized.model",
+                        "models/experiments/random_forest_discretized.model",
                         "results/experiments/RandomForest_discretized.csv");
 
                 System.out.println("\n================ SUMMARY (class = Yes) ================");

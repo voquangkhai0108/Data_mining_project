@@ -9,7 +9,7 @@ public class LoadModel {
         try {
             J48 model = (J48)
                 SerializationHelper.read(
-                    "models/j48.model"
+                    "models/original_model/j48.model"
                 );
 
             System.out.println(
@@ -26,7 +26,7 @@ public class LoadModel {
         try {
             weka.classifiers.bayes.NaiveBayes model = (weka.classifiers.bayes.NaiveBayes)
                 SerializationHelper.read(
-                    "models/naive_bayes.model"
+                    "models/original_model/naive_bayes.model"
                 );
 
             System.out.println(
@@ -43,7 +43,7 @@ public class LoadModel {
         try {
             weka.classifiers.trees.RandomForest model = (weka.classifiers.trees.RandomForest)
                 SerializationHelper.read(
-                    "models/random_forest.model"
+                    "models/original_model/random_forest.model"
                 );
 
             System.out.println(
@@ -60,7 +60,7 @@ public class LoadModel {
         try {
             weka.classifiers.functions.Logistic model = (weka.classifiers.functions.Logistic)
                 SerializationHelper.read(
-                    "models/logistic.model"
+                    "models/original_model/logistic.model"
                 );
 
             System.out.println(
@@ -77,7 +77,7 @@ public class LoadModel {
         try {
             weka.classifiers.rules.ZeroR model = (weka.classifiers.rules.ZeroR)
                 SerializationHelper.read(
-                    "models/zeror.model"
+                    "models/original_model/zeror.model"
                 );
 
             System.out.println(

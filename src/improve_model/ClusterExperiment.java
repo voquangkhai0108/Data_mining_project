@@ -22,22 +22,22 @@ public class ClusterExperiment {
 
                 Evaluation nb = NaiveBayesModel.runModel(
                         trainDisc, testDisc,
-                        "models/naive_bayes_cluster.model",
+                        "models/experiments/naive_bayes_cluster.model",
                         "results/experiments/NaiveBayes_cluster.csv");
 
                 Evaluation j48 = DecisionTreeJ48.runModel(
                         trainDisc, testDisc,
-                        "models/j48_cluster.model",
+                        "models/experiments/j48_cluster.model",
                         "results/experiments/J48_cluster.csv");
 
                 Evaluation lr = LogisticRegressionModel.runModel(
                         trainDisc, testDisc,
-                        "models/logistic_cluster.model",
+                        "models/experiments/logistic_cluster.model",
                         "results/experiments/Logistic_cluster.csv");
 
                 Evaluation rf = RandomForestModel.runModel(
                         trainDisc, testDisc,
-                        "models/random_forest_cluster.model",
+                        "models/experiments/random_forest_cluster.model",
                         "results/experiments/RandomForest_cluster.csv");
 
                 System.out.println("\n================ SUMMARY (class = Yes) ================");

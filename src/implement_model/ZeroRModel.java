@@ -17,16 +17,16 @@ public class ZeroRModel {
         try {
             // Load training dataset
             Instances trainData =
-                DataSource.read("dataset/train_discretized.arff");
+                DataSource.read("dataset/train.arff");
 
             // Load testing dataset
             Instances testData =
-                DataSource.read("dataset/test_discretized.arff");
+                DataSource.read("dataset/test.arff");
 
             runModel(
                 trainData,
                 testData,
-                "models/zeror.model",
+                "models/original_model/zeror.model",
                 "results/original_model/ZeroR_predictions.csv"
             );
 

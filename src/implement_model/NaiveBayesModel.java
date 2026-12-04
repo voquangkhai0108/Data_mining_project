@@ -20,7 +20,7 @@ public class NaiveBayesModel {
             // Load test dataset
             Instances testData = DataSource.read("dataset/test.arff");
 
-            runModel(trainData, testData, "models/naive_bayes.model", "results/original_model/NaiveBayes_predictions.csv");
+            runModel(trainData, testData, "models/original_model/naive_bayes.model", "results/original_model/NaiveBayes_predictions.csv");
 
         } catch (Exception e) {
             e.printStackTrace();

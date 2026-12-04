@@ -16,12 +16,12 @@ public class DecisionTreeJ48 {
         try {
             // ---TRAINING---
             // Load training dataset
-            Instances trainData = DataSource.read("dataset/train_discretized.arff");
+            Instances trainData = DataSource.read("dataset/train.arff");
             // ---PREDICTION---
             // Load test dataset
-            Instances testData = DataSource.read("dataset/test_discretized.arff");
+            Instances testData = DataSource.read("dataset/test.arff");
 
-            runModel(trainData, testData, "models/j48.model", "results/original_model/J48_predictions.csv");
+            runModel(trainData, testData, "models/original_model/j48.model", "results/original_model/J48_predictions.csv");
 
         } catch (Exception e) {
             e.printStackTrace();
