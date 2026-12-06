@@ -1,34 +1,44 @@
 # Heart Disease Classification – Data Mining Project
-Data mining about heart disease
 
-IT160IU - Data Mining, Fall 2026. A classification framework built from scratch on the
-[Heart Disease dataset](https://www.kaggle.com/datasets/oktayrdeki/heart-disease)
+**Course:** Data Mining - IT160IU
 
-## Project Overview
-This project applies data mining and machine learning techniques to predict the presence of heart disease using patient health-related information.
+**Semester:** Fall 2026
 
-The main objective is to build, train, and evaluate multiple classification models using the Weka machine learning library. The project compares different algorithms to investigate their performance in predicting whether a patient has heart disease.
+**Language:** Java, Python
 
-The implemented classification algorithms include:
-- J48 Decision Tree
-- Naive Bayes
-- Logistic Regression
-- Random Forest
+**Machine Learning Library:** Weka
 
-The project covers data preprocessing, exploratory data analysis, model training, prediction, and model evaluation using a 10-fold cross-validation approach.
+## 1. Project Overview
+This project develops a classification framework to predict the presence of heart disease based on patients' health-related attributes. Using the Heart Disease dataset from Kaggle, the project explores different classification algorithms and data transformation techniques to investigate their effects on model performance.
 
-The classification models are evaluated using a stratified 80/20 train-test split. Additionally, 10-fold cross-validation is used for further model evaluation and comparison.
+The main objectives are to:
 
-## Team & Task Assignment
+- Clean and analyze the dataset before model development.
+
+- Implement and evaluate classification algorithms using Java and the Weka library.
+
+- Investigate the effects of data transformation and class imbalance handling techniques.
+
+- Compare models using classification and computational performance metrics.
+
+- Select a suitable model based on experimental results and evaluate it on an independent test set.
+
+The project follows a two-stage evaluation process:
+
+1. 10-fold cross-validation: Used to compare the performance of different algorithms and data configurations.
+
+2. Independent test evaluation: Used to evaluate the selected model on a separate test set that is not used during model training or selection.
+### Team & Task Assignment
 
 | Member    | Responsibilities  |
 |-----------|-------------------------------|
 | Vo Quang Khai  | Dataset collection, data preprocessing, and exploratory data analysis      |       
-| Hua Thuy Hong Ngoc  | J48 Decision Tree, Naive Bayes, Logistic Regression, and Random Forest implementation   | 
-| Nguyen Huynh Anh Thu  | Model evaluation using 10-fold cross-validation      | 
+| Hua Thuy Hong Ngoc  | Model implementation, model evaluation   | 
+| Nguyen Huynh Anh Thu  | Model implementation, model improvement      | 
 
-## Dataset
+## 2. Dataset
 
+The project uses the [Heart Disease dataset](https://www.kaggle.com/datasets/oktayrdeki/heart-disease) from Kaggle.
 - **Raw file:** `code/dataset/heart_disease.csv` — 10,000 rows, 21 columns (20 attributes + target)
 - **Target:** `Heart Disease Status` (`Yes` / `No`) — imbalanced, ~80% No / ~20% Yes
 - **9 numeric attributes:** Age, Blood Pressure, Cholesterol Level, BMI, Sleep Hours, Triglyceride Level,
@@ -37,46 +47,73 @@ The classification models are evaluated using a stratified 80/20 train-test spli
   High Blood Pressure, Low HDL Cholesterol, High LDL Cholesterol, Alcohol Consumption, Stress Level,
   Sugar Consumption
 
-## Project Structure
+## 3. Project Structure
 
 ```
 code/
 ├── src/
+│   ├── implement_model/                    (the implementations of the original classification algorithms)
+│   |   ├── DecisionTreeJ48.java
+│   |   ├── LogisticRegressionModel.java
+│   |   ├── NaiveBayesModel.java
+│   |   ├── RandomForestModel.java 
+│   |   ├── ZeroRModel.java
+│   |   └── LoadModel.java
+│   |   
+│   ├── improve_model/                      (the data transformation techniques and experiment programs)
+│   |   ├── clusterData.java
+│   |   ├── ClusterExperiment.java
+│   |   ├── discretizedData.java
+│   |   ├── DiscretizedExperiment.java 
+│   |   ├── InformationGain.java
+│   |   ├── smoteData.java
+│   |   └── smoteExperiment.java
+│   |   
+│   ├── model_evaluation/                   (programs for model evaluation, comparison, and independent test evaluation)
+│   |   ├── FinalTestEvaluation.java
+│   |   └── ModelEvaluation.java
+│   |  
 │   ├── Preprocessing.ipynb           (Python - data cleaning)
-│   ├── DataAnalysis.java             (data analysis + ARFF export)
-│   ├── LoadModel.java                (load and test saved classification models)
-│   ├── DecisionTreeJ48.java          (train and evaluate J48 Decision Tree)
-│   ├── NaiveBayesModel.java          (train and evaluate Naive Bayes)
-│   ├── LogisticRegressionModel.java  (train and evaluate Logistic Regression)
-│   └── RandomForestModel.java        (train and evaluate Random Forest)
+│   └── DataAnalysis.java             (data analysis + ARFF export)
+|
 ├── lib/
+│   ├── SMOTE.jar
 │   └── weka.jar
+|
 ├── dataset/
 │   ├── heart_disease.csv            (raw)
 │   ├── cleaned_heart_disease.csv    (output of Preprocessing.ipynb)
 │   ├── train.arff                   (output of DataAnalysis.java)
-│   └── test.arff                    (output of DataAnalysis.java)
+│   ├── test.arff                    (output of DataAnalysis.java)
+│   └── [transformed ARFF datasets]
+|
 ├── models/
-│   ├── j48.model
-│   ├── logistic.model
-│   ├── random_forest.model
-│   └── naive_bayes.model
+│   ├── experiments/
+│   |   └── [serialized models from experiments]
+│   ├── original_model/
+│   |   └── [serialized original models]
+│   └── SMOTE_J48.model 
+|
 └── results/
-    ├── j48_predictions.csv
-    ├── LogisticRegression_predictions.csv
-    ├── RandomForest_prediction.csv
-    └── NaiveBayes_prediction.csv
-
+    ├── experiments/
+    │   └── [CSV results from improved-model experiments]
+    ├── original_model/
+    │   └── [CSV results from original model prediction]
+    ├── final_test_metrics.txt        (final independent test evaluation metrics)
+    ├── final_test_predictions.csv    (predictions generated by the selected model on the independent test set)
+    └── model_evaluation.csv          (model evaluation results for comparison)
 ```
+*Note: The tree above describes the main organization of the project. Files generated during execution, such as transformed ARFF datasets and individual experiment outputs, may vary depending on which programs have been run*
+
 
 ---
 
-## Dataset & Pre-processing
+## 4. Dataset & Pre-processing
 
 Per the instructor's guidance, this step is split across two languages: **Python is used only for
 data cleaning and to export a clean CSV; all data analysis and the ARFF export are done in Java/Weka.**
 
-### 1. `Preprocessing.ipynb` (Python) — Data Cleaning
+### 4.1. `Preprocessing.ipynb` (Python) — Data Cleaning
 
 Reads the raw CSV and performs:
 - Duplicate check (0 found)
@@ -89,7 +126,7 @@ Reads the raw CSV and performs:
 **Run:** open in Jupyter / VS Code and Run All. Default paths assume the notebook sits in `code/src/`
 and reads/writes relative to `code/dataset/`.
 
-### 2. `DataAnalysis.java` (Java) — Data Analysis + ARFF Export
+### 4.2. `DataAnalysis.java` (Java) — Data Analysis + ARFF Export
 
 Reads `cleaned_heart_disease.csv` and, entirely in Java/Weka, performs:
 - Target variable distribution
@@ -118,190 +155,297 @@ java --add-opens java.base/java.lang=ALL-UNNAMED -cp "../lib/weka.jar;." DataAna
 ```
 (On Linux/Mac, replace `;` with `:` in the classpath.)
 
-### Requirements
+---
 
-- **Java JDK 8+** and **`weka.jar`** (place at `code/lib/weka.jar`) — needed for `DataAnalysis.java`
-  and every other `.java` file in this project.
-- **Python 3 + pandas** — needed only for `Preprocessing.ipynb`.
+## 5. Classification Algorithms
+
+The project implements several classification algorithms using the Weka library.
+
+### 5.1. ZeroR
+
+ZeroR is a simple baseline classifier that predicts the majority class regardless of the input attributes. It can serve as a reference point for evaluating whether more advanced models provide meaningful improvements.
+
+### 5.2. J48 Decision Tree
+
+J48 is a decision tree classification algorithm based on C4.5. It builds a tree by selecting attributes that provide useful splits for classifying instances.
+
+Implementation: `implement_model/DecisionTreeJ48.java`
+
+### 5.3. Naive Bayes
+
+Naive Bayes is a probabilistic classification algorithm based on Bayes' theorem. It assumes that input attributes are conditionally independent given the target class.
+
+Implementation: `implement_model/NaiveBayesModel.java`
+
+### 5.4. Logistic Regression
+
+Logistic Regression estimates the probability of an instance belonging to a particular class using a logistic function. It is commonly used for binary classification problems.
+
+Implementation: `implement_model/LogisticRegressionModel.java`
+
+### 5.5. Random Forest
+
+Random Forest is an ensemble learning algorithm that combines multiple decision trees to produce predictions. It uses the results of multiple trees to improve classification performance and reduce overfitting.
+
+Implementation: `implement_model/RandomForestModel.java`
+
+### Model Implementation Workflow
+
+The original model implementation programs generally follow these steps:
+
+1. Load the training and testing datasets.
+
+2. Set the target attribute as the class attribute.
+
+3. Initialize and train the classification algorithm.
+
+4. Measure the training time.
+
+5. Save the trained model using Weka serialization.
+
+6. Generate predictions for the test dataset.
+
+7. Measure prediction time.
+
+8. Export actual labels, predicted labels, and correctness information to CSV.
+
+9. Evaluate the model using Weka and display its classification metrics and confusion matrix.
+
+The original models provide the baseline results for comparison with the improved data configurations.
 
 ---
 
-## Classification Algorithms
+## 6. Model Improvement 
 
-### 1. J48 Decision Tree 
-J48 is a decision tree classification algorithm based on the C4.5 algorithm.
-It constructs a decision tree by selecting attributes that provide useful information for splitting the training data.
+To investigate the effects of different data processing techniques, the project applies three approaches: Discretization, Clustering, and SMOTE.
 
-Implementation file: `src/DecisionTreeJ48.java`
+Together with the Original configuration, these approaches form four experimental data configurations.
 
-Main tasks:
-- Load the training dataset.
-- Build the J48 classification model.
-- Measure training time.
-- Display the generated decision tree.
-- Save the trained model as models/j48.model.
-- Predict class labels for the testing dataset.
-- Export prediction results to results/J48_predictions.csv.
-- Evaluate model performance using Weka.
+### 6.1. Discretization
 
+Discretization transforms numeric attributes into discrete intervals. Instead of using their original continuous values, the models work with grouped value ranges.
 
-Prediction time: 5.009 ms
+This technique is investigated to examine whether converting numeric attributes into discrete categories can improve classification performance.
 
-Evaluation Results:
+Related files:
+
+- `discretizedData.java`
+- `DiscretizedExperiment.java`
+
+### 6.2. Clustering
+
+Clustering applies K-Means to group instances based on their input attributes. The resulting cluster information is added as an additional attribute for classification.
+
+The clustering process uses three clusters (k = 3), with the class attribute excluded when learning the clusters.
+
+Related files:
+
+- `clusterData.java`
+- `ClusterExperiment.java`
+
+### 6.3. SMOTE
+
+Synthetic Minority Over-sampling Technique (SMOTE) addresses class imbalance by generating synthetic instances for the minority class.
+
+In this project, SMOTE is applied to the training data to increase the representation of the Yes class. The independent test data remains unchanged.
+
+The final selected model uses SMOTE with a 300% oversampling rate and five nearest neighbors.
+
+Related files:
+
+- `smoteData.java`
+- `smoteExperiment.java`
+
+### 6.4. Information Gain
+
+Information Gain is used to examine the contribution of individual attributes to class prediction. It provides additional information for understanding the dataset and its attributes.
+
+Implementation: `InformationGain.java`
+
+Information Gain is used for attribute analysis and is not counted as an additional model configuration in the 16 main experiments.
+
+---
+
+## 7. Model Evaluation
+### 7.1. Experimental Configurations
+
+The main experimental comparison evaluates four classification algorithms under four data configurations.
+
+**Classification algorithms:**
+
+- Naive Bayes
+- J48
+- Logistic Regression
+- Random Forest
+
+**Data configurations:**
+
+- Original
+- Discretization
+- Clustering
+- SMOTE
+
+This produces a total of:
+4 algorithms × 4 data configurations = 16 experimental configurations.
+
+### 7.2. Cross-Validation
+
+Stratified 10-fold Cross-Validation is used to evaluate and compare the experimental configurations.
+
+The dataset is divided into ten folds while maintaining the class distribution. Each fold is used once as the validation fold, while the remaining folds are used for training.
+
+A fixed random seed of 42 is used to support reproducibility.
+
+Data transformation procedures are fitted using the training portion of each fold before being applied to its validation portion. This helps reduce data leakage during cross-validation.
+
+### 7.3. Evaluation Metrics
+
+The project evaluates classification performance using the following metrics:
+
+| Metric    | Purpose  |
+|-----------|-------------------------------|
+| Accuracy | Measures the proportion of correctly classified instances.      |       
+| Precision  | Measures how many instances predicted as Yes are actually Yes.   | 
+| Recall  | Measures how many actual Yes instances are correctly identified.   | 
+| F1-score  | Combines Precision and Recall into a single metric.   | 
+| AUC  | Measures the model's ability to distinguish between the two classes.   | 
+| Kappa  | Measures classification agreement while accounting for chance agreement.   | 
+ 
+
+In addition, computational performance is examined using:
+
+- **Training Time:** Time required to build the model.
+- **Prediction Time:** Time required to generate predictions.
+
+Because the dataset is imbalanced, the project prioritizes the Precision, Recall, and F1-score of the positive Yes class when comparing models. Accuracy is considered together with these metrics rather than as the sole indicator of performance.
+
+---
+
+## 8. Experimental Results and Model Selection
+### 8.1. Cross-Validation Results
+
+A total of 16 configurations (4 algorithms × 4 data configurations) were evaluated using Stratified 10-fold Cross-Validation.
+
+The results showed that Original, Discretization, and Clustering generally struggled to identify the minority Yes class. SMOTE improved Recall and F1-score but also increased false positive predictions.
+
+### 8.2. Best Model Selection
+
+SMOTE + J48 achieved the highest F1-score for the Yes class (0.2625), with a Recall of 0.3482 and an Accuracy of 60.79%. Therefore, it was selected for independent test evaluation.
+
+### 8.3. Independent Test Evaluation
+
+SMOTE was applied only to the training set, while the independent test set remained unchanged. On the test set, SMOTE + J48 achieved 62.35% Accuracy, 0.2107 Precision, 0.3185 Recall, and a 0.2536 F1-score for the Yes class.
+
+The test results were close to the cross-validation results. However, the AUC (0.5057) and Kappa (0.0157) remained low, indicating limited classification performance.
+
+### 8.4. Overall Discussion
+
+SMOTE improved minority-class detection, but the selected model still produced many false positives and missed positive cases. Although SMOTE + J48 performed best according to the project's F1-score criterion, its performance remains insufficient for reliable real-world medical prediction.
+
+---
+
+## 9. Limitations and Future Improvements
+
+**Limitations**
+
+1. **Class Imbalance:** The original dataset contains substantially more No instances than Yes instances, which affects the models' ability to identify positive cases.
+
+2. **Limited Classification Performance:** The selected model achieves a relatively low F1-score, while AUC and Kappa remain close to zero.
+
+3. **Limited Experimental Scope:** The project evaluates a selected set of classification algorithms and data transformation techniques. More extensive hyperparameter optimization has not been conducted.
+
+4. **Dataset Limitations:** The experimental results depend on the quality and characteristics of the selected dataset. Generalization to other patient populations and independent datasets has not been verified.
+
+**Future Improvements**
+
+Potential directions for further development include:
+
+- Exploring other class imbalance handling methods, such as undersampling, hybrid sampling, and different SMOTE variations.
+- Testing additional classification algorithms.
+- Conducting more extensive hyperparameter tuning.
+- Using larger and more diverse datasets.
+- Performing external validation on independent datasets to examine model generalization.
+
+---
+
+## 10. Technologies and Requirements
+
+**Technologies**
+
+- Java: Main programming language for data analysis, model implementation, and evaluation.
+- Python: Used for initial data cleaning.
+- Weka: Machine learning library for classification algorithms, data processing, and model evaluation.
+- SMOTE: Used for minority-class oversampling.
+- Jupyter Notebook: Used to execute the Python preprocessing notebook.
+
+**Requirements**
+
+- Java JDK 8 or later.
+- Python 3.
+- Python pandas library.
+- Weka library (weka.jar).
+- SMOTE package (SMOTE.jar).
+
+## 11. How to Run the Project
+
+**Step 1: Prepare the Environment**
+
+Ensure that Java JDK and Python are installed.
+
+Place the required Weka and SMOTE libraries in:
 ```
-Correctly Classified Instances        1434               75.1966 %
-Incorrectly Classified Instances       473               24.8034 %
-Kappa statistic                         -0.0212
-Mean absolute error                      0.3278
-Root mean squared error                  0.4554
-Relative absolute error                102.1889 %
-Root relative squared error            113.6609 %
-Total Number of Instances             1907     
+code/lib/
 ```
+**Step 2: Clean the Dataset**
 
-=== Detailed Accuracy By Class ===
+Open Preprocessing.ipynb in Jupyter Notebook or VS Code and execute all cells.
+
+The notebook generates:
 ```
-                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
-                 0.927    0.943    0.796      0.927    0.857      -0.025   0.486     0.793     No
-                 0.057    0.073    0.164      0.057    0.085      -0.025   0.486     0.192     Yes
-Weighted Avg.    0.752    0.768    0.669      0.752    0.702      -0.025   0.486     0.672    
-``` 
-
-=== Confusion Matrix ===
+code/dataset/cleaned_heart_disease.csv
 ```
-    a    b   <-- classified as
- 1412  112 |    a = No
-  361   22 |    b = Yes
+**Step 3: Perform Data Analysis and Export ARFF Files**
+
+Run DataAnalysis.java to analyze the cleaned dataset and generate the stratified training and testing datasets:
 ```
-
-### 2. Naive Bayes
-Naive Bayes is a probabilistic classification algorithm based on Bayes' theorem. It assumes conditional independence between input features given the target class.
-
-Implementation file: `src/NaiveBayesModel.java`
-
-Main tasks:
-- Load the training dataset.
-- Build the Naive Bayes classification model.
-- Measure training time.
-- Save the trained model as models/naive_bayes.model.
-- Predict class labels for the testing dataset.
-- Export prediction results to results/NaiveBayes_predictions.csv.
-- Evaluate model performance using Weka.
-
-
-Prediction time: 21.583 ms
-
-Evaluation Results:
+code/dataset/train.arff
+code/dataset/test.arff
 ```
-Correctly Classified Instances        1524               79.9161 %
-Incorrectly Classified Instances       383               20.0839 %
-Kappa statistic                          0     
-Mean absolute error                      0.3207
-Root mean squared error                  0.4018
-Relative absolute error                 99.9753 %
-Root relative squared error            100.2803 %
-Total Number of Instances             1907  
-```   
+**Step 4: Run Original Classification Models**
 
-=== Detailed Accuracy By Class ===
+Run the required model implementation classes in:
 ```
-                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
-                 1.000    1.000    0.799      1.000    0.888      ?        0.487     0.798     No
-                 0.000    0.000    ?          0.000    ?          ?        0.487     0.198     Yes
-Weighted Avg.    0.799    0.799    ?          0.799    ?          ?        0.487     0.678     
+code/src/implement_model/
 ```
+These programs train and evaluate the original classification models and save their corresponding model files and prediction results.
 
-=== Confusion Matrix ===
+**Step 5: Run Model Improvement Experiments**
+
+Run the required data transformation and experiment classes in:
 ```
-    a    b   <-- classified as
- 1524    0 |    a = No
-  383    0 |    b = Yes
-  ```
-
-### 3. Logistic Regression
-Logistic Regression is a statistical classification algorithm that estimates the probability of a categorical outcome using a logistic function. It is used to predict the probability of a patient belonging to the Yes or No heart disease class.
-
-Implementation file: `src/LogisticRegressionModel.java`
-
-Main tasks:
-- Load the training dataset.
-- Build the Logistic Regression classification model.
-- Measure training time.
-- Display the trained model.
-- Save the trained model as models/logistic.model.
-- Predict class labels for the testing dataset.
-- Export prediction results to results/LogisticRegression_predictions.csv.
-- Evaluate model performance using Weka.
-
-
-Prediction time: 9.799 ms
-
-Evaluation Results:
+code/src/improve_model/
 ```
-Correctly Classified Instances        1524               79.9161 %
-Incorrectly Classified Instances       383               20.0839 %
-Kappa statistic                          0     
-Mean absolute error                      0.3205
-Root mean squared error                  0.4015
-Relative absolute error                 99.9022 %
-Root relative squared error            100.2228 %
-Total Number of Instances             1907     
+The experiment programs evaluate the classification algorithms using the Original, Discretization, Clustering, and SMOTE configurations.
+
+**Step 6: Evaluate and Compare Models**
+
+Run the evaluation programs in:
 ```
-
-=== Detailed Accuracy By Class ===
+code/src/model_evaluation/
 ```
-                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
-                 1.000    1.000    0.799      1.000    0.888      ?        0.494     0.799     No
-                 0.000    0.000    ?          0.000    ?          ?        0.494     0.202     Yes
-Weighted Avg.    0.799    0.799    ?          0.799    ?          ?        0.494     0.679   
-```  
+Use the generated experimental results to compare the models and select the best configuration.
 
-=== Confusion Matrix ===
+**Step 7: Perform Independent Test Evaluation**
+
+Run FinalTestEvaluation.java to evaluate the selected model on the independent test set.
+
+The final evaluation outputs include:
 ```
-    a    b   <-- classified as
- 1524    0 |    a = No
-  383    0 |    b = Yes
+code/results/final_test_metrics.txt
+code/results/final_test_predictions.csv
 ```
+*Note: Run the programs with the code/ directory as the working directory because the source code uses relative paths such as dataset/train.arff, models/, and results/. The execution order should follow the data preparation and model evaluation workflow described above.*
 
-### 4. Random Forest 
-Random Forest is an ensemble learning algorithm that combines multiple decision trees to improve classification performance and reduce overfitting.
+---
 
-Implementation file: `src/RandomForestModel.java`
-
-Main tasks:
-- Train a Random Forest classification model.
-- Measure training time.
-- Save the trained model as models/random_forest.model.
-- Predict class labels for the testing dataset.
-- Export prediction results.
-- Evaluate model performance.
-
-
-Prediction time: 120.139 ms
-
-Evaluation Results:
-```
-Correctly Classified Instances        1524               79.9161 %
-Incorrectly Classified Instances       383               20.0839 %
-Kappa statistic                          0     
-Mean absolute error                      0.3267
-Root mean squared error                  0.4032
-Relative absolute error                101.859  %
-Root relative squared error            100.6332 %
-Total Number of Instances             1907     
-```
-
-=== Detailed Accuracy By Class ===
-```
-                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
-                 1.000    1.000    0.799      1.000    0.888      ?        0.520     0.812     No
-                 0.000    0.000    ?          0.000    ?          ?        0.520     0.219     Yes
-Weighted Avg.    0.799    0.799    ?          0.799    ?          ?        0.520     0.693   
-```  
-
-=== Confusion Matrix ===
-```
-    a    b   <-- classified as
- 1524    0 |    a = No
-  383    0 |    b = Yes
-```
+*This project was developed solely for academic and educational purposes.*
