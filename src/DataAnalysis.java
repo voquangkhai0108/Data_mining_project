@@ -973,9 +973,9 @@ public class DataAnalysis {
         System.out.println("Saved chart: " + outPath);
     }
 
-    // =================================================================
+    
     // Statistical Helpers
-    // =================================================================
+    
     static double[] descriptiveStats(double[] values) {
         double[] sorted = values.clone();
         Arrays.sort(sorted);
@@ -1013,9 +1013,9 @@ public class DataAnalysis {
         return sortedValues[lo] + frac * (sortedValues[hi] - sortedValues[lo]);
     }
 
-    // =================================================================
+    
     // Build a Weka Instances object
-    // =================================================================
+    
     static Instances buildInstances(List<String[]> rows, Map<String, Integer> colIndex) {
         Map<String, List<String>> nominalDomains = new LinkedHashMap<>();
         for (String col : CATEGORICAL_COLS) {
@@ -1064,9 +1064,7 @@ public class DataAnalysis {
         return new ArrayList<>(set);
     }
 
-    // =================================================================
-    // Stratified 80/20 split using Weka's own stratify/trainCV/testCV
-    // =================================================================
+    
     static Instances[] stratifiedSplit80_20(Instances data, int seed) {
         Instances shuffled = new Instances(data);
         shuffled.randomize(new Random(seed));
@@ -1090,9 +1088,9 @@ public class DataAnalysis {
         System.out.println(sb);
     }
 
-    // =================================================================
+    
     // ARFF export
-    // =================================================================
+    
     static void saveArff(Instances data, String relationName, String outPath) throws IOException {
         data.setRelationName(relationName);
         ArffSaver saver = new ArffSaver();
